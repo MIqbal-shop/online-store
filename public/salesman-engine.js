@@ -8,7 +8,7 @@
   const SALES_SQL = 'SELECT s.*, c.shop_name, sm.name as salesman_name FROM sales s LEFT JOIN customers c ON s.customer_id = c.id LEFT JOIN salesmen sm ON s.salesman_id = sm.id ORDER BY s.sale_date DESC, s.id DESC';
   const ITEMS_SQL = 'SELECT si.*, pr.name as product_name FROM sale_items si LEFT JOIN products pr ON si.product_id = pr.id WHERE sale_id=?';
 
-  function createEngine(SQL, reportsSrc, roundSrc) {
+  function createEngine(SQL, reportsSrc, roundSrc, dashSrc) {
     let cur = null, sdb = null;
     const adapt = (d) => ({
       prepare(sql) {
@@ -26,7 +26,16 @@
     const dbProxy = { prepare: (sql) => cur.prepare(sql) };
     const routes = {}, router = { get: (p, fn) => { routes[p] = fn; }, post() {}, put() {}, delete() {} };
     load(reportsSrc, (n) => (n === 'express' ? { Router: () => router } : n === '../db' ? dbProxy : n === '../round' ? round : (() => { throw new Error('require ' + n); })()));
+    // The DMS Dashboard (Overview) code runs the same way: backend/routes/dashboard.js, unchanged.
+    const dRoutes = {}, dRouter = { get: (p, fn) => { dRoutes[p] = fn; }, post() {}, put() {}, delete() {} };
+    if (dashSrc) load(dashSrc, (n) => (n === 'express' ? { Router: () => dRouter } : n === '../db' ? dbProxy : n === '../round' ? round : (() => { throw new Error('require ' + n); })()));
     return {
+      dashboard(path, query) { // path: '/', '/monthly-chart', '/top-products', ...
+        const fn = dRoutes[path]; if (!fn) throw new Error('Unknown dashboard part');
+        let out; fn({ query: query || {} }, { json: (x) => { out = x; }, status() { return this; } });
+        if (out && out.error) throw new Error(out.error);
+        return JSON.parse(JSON.stringify(out));
+      },
       open(bytes) { if (sdb) sdb.close(); sdb = new SQL.Database(bytes); cur = adapt(sdb); },
       report(name, query) {
         const fn = routes['/' + name]; if (!fn) throw new Error('Unknown report');
@@ -64,8 +73,8 @@
       if (typeof DecompressionStream === 'undefined') throw new Error('Is phone ke browser mein reports nahi chal sakti. Chrome update karein.');
       await add('/vendor/sql-wasm.js');
       const SQL = await root.initSqlJs({ locateFile: (f) => '/vendor/' + f });
-      const [rep, rnd] = await Promise.all([fetch('/vendor/dms-reports.js').then((r) => r.text()), fetch('/vendor/dms-round.js').then((r) => r.text())]);
-      ENG = createEngine(SQL, rep, rnd);
+      const [rep, rnd, dsh] = await Promise.all(['/vendor/dms-reports.js', '/vendor/dms-round.js', '/vendor/dms-dashboard.js'].map((u) => fetch(u).then((r) => r.text())));
+      ENG = createEngine(SQL, rep, rnd, dsh);
     }
     let c = await idbGet('db');
     const H = { headers: { Authorization: 'Bearer ' + token } };
@@ -85,5 +94,5 @@
     info = { sig: c.sig, updated_at: c.updated_at };
     return info;
   }
-  root.SME = { ensure, info: () => info, report: (n, q) => ENG.report(n, q), salesList: (s, e) => ENG.salesList(s, e) };
+  root.SME = { ensure, info: () => info, report: (n, q) => ENG.report(n, q), salesList: (s, e) => ENG.salesList(s, e), dashboard: (p, q) => ENG.dashboard(p, q) };
 })(typeof window !== 'undefined' ? window : globalThis);
