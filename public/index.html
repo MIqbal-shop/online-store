@@ -2,171 +2,157 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-<title>Online Order</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0a1f5c" />
+<title>IQBAL TRADER</title>
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-<script>
-  // Applied before the stylesheet paints anything, so there's no flash of
-  // the wrong theme on load.
-  (function () {
-    try {
-      var saved = localStorage.getItem('store_theme');
-      if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
-    } catch (e) {}
-  })();
-</script>
-<link rel="stylesheet" href="style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<!-- The storefront has its own stylesheet (store.css). style.css is NOT loaded
+     here any more, but it must stay in the project because admin.html uses it. -->
+<link rel="stylesheet" href="store.css" />
 </head>
 <body>
 
-<!-- Shown the instant the page loads, while store.js checks whether an
-     existing session is still valid - hidden the moment that check
-     finishes (see showAuthGate()/showShop() in store.js), so there's a
-     brief calm loading moment instead of a flash of the login screen on
-     every refresh. -->
+<!-- Icon sprite: every icon on the site is <svg class="ic"><use href="#i-name"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <defs>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+    <symbol id="i-star-fill" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+    <symbol id="i-youtube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 32 32" fill="currentColor"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.36.687 4.56 1.872 6.41L4 29l7.77-1.84A11.94 11.94 0 0 0 16 27c6.627 0 12-5.373 12-12S22.627 3 16.001 3zm0 21.818c-1.98 0-3.876-.52-5.53-1.5l-.397-.235-4.61 1.09 1.12-4.49-.26-.412A9.77 9.77 0 0 1 5.18 15c0-5.964 4.856-10.818 10.82-10.818S26.82 9.036 26.82 15 21.966 24.818 16 24.818zm5.61-8.14c-.307-.154-1.816-.897-2.098-1-.28-.103-.485-.154-.69.154-.204.307-.79 1-.968 1.205-.178.205-.357.23-.663.077-.307-.154-1.296-.478-2.47-1.524-.913-.814-1.53-1.82-1.71-2.127-.178-.307-.02-.473.135-.626.138-.138.307-.358.46-.537.154-.18.205-.307.307-.512.103-.205.052-.384-.026-.538-.077-.154-.69-1.663-.945-2.278-.249-.598-.502-.517-.69-.526l-.588-.01c-.204 0-.537.077-.818.384-.28.307-1.07 1.046-1.07 2.552 0 1.505 1.096 2.96 1.25 3.164.153.205 2.157 3.292 5.226 4.617.73.315 1.3.503 1.744.644.733.233 1.4.2 1.927.121.588-.088 1.816-.742 2.072-1.46.256-.717.256-1.33.18-1.46-.077-.128-.282-.205-.588-.358z"/></symbol>
+  </defs>
+</svg>
+
+<!-- Calm loading moment while store.js checks for an existing session -->
 <div class="boot-loading" id="bootLoading"><div class="boot-spinner"></div></div>
 
-<!-- Auth gate - shown until a valid customer session exists. Starts hidden
-     (matches #shopRoot's own default-hidden state below) so neither screen
-     is visible until store.js's boot sequence has actually checked whether
-     a session token is valid and decided which one to reveal - without
-     this, the browser paints this div's own CSS (display:flex) BEFORE any
-     JS runs, so a returning customer would see a flash of the login screen
-     on every single page refresh before being silently logged back in. -->
-<div class="auth-gate" id="authGate" style="display:none;">
-  <div class="auth-card">
-    <button class="theme-toggle-btn" id="themeToggleAuth" type="button" aria-label="Toggle light/dark mode">
-      <span class="theme-icon-dark">&#9789;</span><span class="theme-icon-light">&#9728;</span>
-    </button>
-
-    <!-- Left brand / visual panel (hidden on very small screens) -->
-    <div class="auth-visual">
-      <div class="auth-visual-glow"></div>
-      <div class="auth-visual-top">
-        <div class="auth-mark-badge" id="authMark">IT</div>
-        <div class="name" id="authName">IQBAL TRADER</div>
-      </div>
-      <div class="auth-visual-mid">
-        <h1 data-i18n="authVisualTitle">Your shop,<br>always in sync.</h1>
-        <p data-i18n="authVisualSubtitle">Order directly from your phone or laptop - every order reaches us instantly.</p>
-      </div>
-      <div class="auth-visual-features">
-        <div class="auth-feature"><span class="dot"></span><span data-i18n="authFeature1">Real-time order tracking</span></div>
-        <div class="auth-feature"><span class="dot"></span><span data-i18n="authFeature2">Your details saved for faster checkout</span></div>
-        <div class="auth-feature"><span class="dot"></span><span data-i18n="authFeature3">Direct WhatsApp updates</span></div>
-      </div>
+<!-- A: Top announcement bar -->
+<div class="announce" id="announceBar">
+  <div class="container announce-inner">
+    <div class="announce-items">
+      <span class="announce-item"><svg class="ic"><use href="#i-truck"/></svg><span data-i18n="annShipping">Free Shipping on Orders Above Rs. 2000</span></span>
+      <span class="announce-item"><svg class="ic"><use href="#i-shield"/></svg><span data-i18n="annOriginal">100% Original Products</span></span>
+      <span class="announce-item"><svg class="ic"><use href="#i-headset"/></svg><span data-i18n="annSupport">24/7 Customer Support</span></span>
     </div>
-
-    <!-- Right form panel -->
-    <div class="auth-form-panel">
-      <div class="auth-form-inner">
-
-        <!-- Login form -->
-        <div id="loginForm">
-          <h2 class="auth-heading" data-i18n="welcomeBack">Welcome back</h2>
-          <p class="auth-subtext" data-i18n="loginSubtext">Log in to your account to continue ordering.</p>
-          <div class="field"><label data-i18n="whatsappNumber">WhatsApp number</label><input id="l_whatsapp" placeholder="03xx xxxxxxx" inputmode="tel" /></div>
-          <div class="field"><label data-i18n="password">Password</label><input id="l_password" type="password" /></div>
-          <label class="remember-me-row">
-            <input id="l_remember" type="checkbox" />
-            <span data-i18n="rememberMe">Save login info on this device</span>
-          </label>
-          <p id="loginError" class="error-text" style="display:none;"></p>
-          <button class="btn btn-gold" id="loginBtn" style="width:100%;" data-i18n="login">Log in</button>
-          <p class="auth-forgot"><a href="#" id="forgotPasswordLink" data-i18n="forgotPassword">Forgot password?</a></p>
-          <p class="auth-switch-bottom">
-            <span data-i18n="noAccountYet">Don't have an account?</span>
-            <a href="#" id="goToSignup2" data-i18n="createOne">Create one</a>
-          </p>
-        </div>
-
-        <!-- Verify-to-continue form: shown ONLY when login is refused because the
-             customer's 30-hour verification window ended without them entering
-             their code (see POST /api/customers/verify-login). Reuses the number
-             and password they just typed on the login form. -->
-        <div id="verifyLoginForm" style="display:none;">
-          <h2 class="auth-heading">Verify your account</h2>
-          <p class="auth-subtext">Your 30-hour verification time has ended. Enter the 6-digit code we WhatsApp to <b id="vl_number"></b> to log in. Haven't received it? Message us and we'll send it again.</p>
-          <div class="field"><label>Verification code</label><div class="otp-boxes otp-boxes-lg" id="vlOtp"></div></div>
-          <p id="vl_error" class="error-text" style="display:none;"></p>
-          <button class="btn btn-gold" id="vl_btn" style="width:100%;">Verify &amp; log in</button>
-          <p class="auth-switch-bottom"><a href="#" id="vl_back">Back to login</a></p>
-        </div>
-
-        <!-- Signup form -->
-        <div id="signupForm" style="display:none;">
-          <h2 class="auth-heading" data-i18n="createYourAccount">Create your account</h2>
-          <p class="auth-subtext" id="signupSubtext">Tell us about your shop - it only takes a minute.</p>
-
-          <p class="account-type-label" data-i18n="accountTypeQuestion">What's this account for?</p>
-          <div class="account-type-picker" id="accountTypePicker">
-            <button type="button" class="account-type-card active" data-account-type="business">
-              <span class="account-type-icon">&#127978;</span>
-              <span class="account-type-title" data-i18n="forShop">My Shop</span>
-              <span class="account-type-desc" data-i18n="forShopDesc">Business orders &amp; bulk pricing</span>
-            </button>
-            <button type="button" class="account-type-card" data-account-type="personal">
-              <span class="account-type-icon">&#127968;</span>
-              <span class="account-type-title" data-i18n="forHome">My Home</span>
-              <span class="account-type-desc" data-i18n="forHomeDesc">Personal orders for your family</span>
-            </button>
-          </div>
-
-          <div class="field-row">
-            <div class="field"><label id="s_name_label">Owner name</label><input id="s_name" placeholder="Enter your name" data-i18n-placeholder="enterYourName" /></div>
-            <div class="field" id="s_shop_field"><label data-i18n="shopName">Shop name</label><input id="s_shop" placeholder="Your shop's name" data-i18n-placeholder="yourShopName" /></div>
-          </div>
-          <div class="field-row">
-            <div class="field"><label data-i18n="phoneNumber">Cell number</label><input id="s_phone" placeholder="03xx xxxxxxx" inputmode="tel" /></div>
-            <div class="field"><label data-i18n="whatsappNumber">WhatsApp number</label><input id="s_whatsapp" placeholder="03xx xxxxxxx" inputmode="tel" /></div>
-          </div>
-          <div class="field"><label data-i18n="address">Address</label><textarea id="s_address" rows="2" placeholder="Enter your full address" data-i18n-placeholder="enterFullAddress"></textarea></div>
-          <div class="field"><label data-i18n="password">Password</label><input id="s_password" type="password" placeholder="At least 6 characters" data-i18n-placeholder="atLeast6Chars" /></div>
-          <label class="remember-me-row">
-            <input id="s_remember" type="checkbox" />
-            <span data-i18n="rememberMe">Save login info on this device</span>
-          </label>
-          <p id="signupError" class="error-text" style="display:none;"></p>
-          <button class="btn btn-gold" id="signupBtn" style="width:100%;" data-i18n="createAccount">Create account</button>
-          <p class="auth-switch-bottom">
-            <span data-i18n="alreadyHaveAccount">Already have an account?</span>
-            <a href="#" id="goToLogin2" data-i18n="login">Log in</a>
-          </p>
-        </div>
-
-      </div>
-    </div>
+    <div class="social-row" id="socialTop"></div>
   </div>
 </div>
 
-<!-- Forgot password -->
-<div class="overlay" id="forgotOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 data-i18n="resetPassword">Reset password</h2>
-      <button class="close-btn" id="closeForgot">&times;</button>
-    </div>
-    <p class="info-note" data-i18n="resetPasswordNote">Enter the WhatsApp number on your account. We'll send a new password to it.</p>
-    <div class="field"><label data-i18n="whatsappNumber">WhatsApp number</label><input id="f_whatsapp" placeholder="03xx xxxxxxx" /></div>
-    <p id="forgotError" class="error-text" style="display:none;"></p>
-    <p id="forgotMsg" class="info-note" style="display:none; color:#8fd19e;"></p>
-    <button class="btn btn-gold" id="forgotSubmitBtn" style="width:100%;" data-i18n="sendNewPassword">Send new password</button>
-  </div>
-</div>
+<!-- B: Main header -->
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <button class="icon-btn mobile-only" id="menuBtn" type="button" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
 
-<!-- Main shop - hidden until logged in -->
-<div id="shopRoot" style="display:none;">
-  <!-- Phone-verification banner: only visible to a logged-in customer who hasn't
-       entered their code yet. The shop's team WhatsApps them a 6-digit code;
-       entering it here removes this banner for good. If the countdown reaches
-       zero first, they're logged out and need the code to log back in. -->
-  <div id="verifyBanner" class="verify-banner" style="display:none;">
+    <a class="logo" href="#/" id="logoLink" aria-label="Home">
+      <span class="logo-mark" id="brandMark">IT</span>
+      <span class="logo-text">
+        <span class="logo-name" id="brandName">IQBAL TRADER</span>
+        <span class="logo-tag" id="brandTag" data-i18n="logoTag">Your Trusted Distribution Partner</span>
+      </span>
+    </a>
+
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <input id="searchInput" type="search" placeholder="Search for products..." data-i18n-placeholder="searchProducts" aria-label="Search products" />
+      <button type="submit" class="search-btn" aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button>
+      <div class="search-suggest" id="searchSuggest" hidden></div>
+    </form>
+
+    <div class="header-actions">
+      <div class="account-wrap" id="accountWrap">
+        <button class="hdr-action" id="accountBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <svg class="ic ic-lg"><use href="#i-user"/></svg>
+          <span class="hdr-label"><b id="accountLine1">Account</b><small id="accountLine2">Login</small></span>
+        </button>
+        <div class="dropdown account-menu" id="accountMenu" hidden></div>
+      </div>
+      <a class="hdr-action" href="#/wishlist" id="wishlistLink">
+        <span class="hdr-icon"><svg class="ic ic-lg"><use href="#i-heart"/></svg><i class="badge" id="wishCount">0</i></span>
+        <span class="hdr-label"><b data-i18n="wishlist">Wishlist</b><small id="wishLine">(0)</small></span>
+      </a>
+      <a class="hdr-action" href="#/cart" id="cartLink">
+        <span class="hdr-icon"><svg class="ic ic-lg"><use href="#i-cart"/></svg><i class="badge" id="cartCount">0</i></span>
+        <span class="hdr-label"><b data-i18n="cart">Cart</b><small id="cartLine">(0)</small></span>
+      </a>
+      <button class="lang-btn" id="langBtn" type="button">اردو</button>
+    </div>
+  </div>
+</header>
+
+<!-- C: Navigation bar -->
+<nav class="main-nav" id="mainNav" aria-label="Main">
+  <div class="container nav-inner">
+    <ul class="nav-list" id="navList">
+      <li><a class="nav-link" href="#/" data-route="home"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="navHome">Home</span></a></li>
+      <li class="has-dd">
+        <a class="nav-link" href="#/brands" data-route="brands"><span data-i18n="navBrands">Our Brands</span><svg class="ic ic-sm"><use href="#i-chev-down"/></svg></a>
+        <div class="dropdown nav-dd" id="brandsMenu"></div>
+      </li>
+      <li class="has-dd">
+        <a class="nav-link" href="#/products" data-route="products"><span data-i18n="navProducts">Products</span><svg class="ic ic-sm"><use href="#i-chev-down"/></svg></a>
+        <div class="dropdown nav-dd" id="productsMenu"></div>
+      </li>
+      <li><a class="nav-link" href="#/about" data-route="about"><span data-i18n="navAbout">About Us</span></a></li>
+      <li><a class="nav-link" href="#/contact" data-route="contact"><span data-i18n="navContact">Contact Us</span></a></li>
+      <li><a class="nav-link" href="#/track" data-route="track"><span data-i18n="navTrack">Track Order</span></a></li>
+      <li><a class="nav-link" href="#/faq" data-route="faq"><span data-i18n="navFaq">FAQ</span></a></li>
+    </ul>
+    <a class="nav-offers" href="#/offers" data-route="offers"><svg class="ic"><use href="#i-flame"/></svg><span data-i18n="navOffers">Special Offers</span></a>
+  </div>
+</nav>
+
+<!-- Mobile navigation drawer -->
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="drawer-title" id="drawerBrand">IQBAL TRADER</span>
+    <button class="icon-btn" id="closeDrawer" type="button" aria-label="Close menu"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- Phone-verification banner (only for a logged-in customer who has not entered the WhatsApp code yet) -->
+<div id="verifyBanner" class="verify-banner" style="display:none;">
+  <div class="container">
     <div class="verify-inner">
       <div class="verify-info">
-        <span class="verify-icon">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-        </span>
+        <span class="verify-icon"><svg class="ic ic-lg"><use href="#i-shield"/></svg></span>
         <div class="verify-copy">
           <strong>Verify your WhatsApp number</strong>
           <span>We'll message you a 6-digit code on WhatsApp. Enter it before the timer ends to keep your account active.</span>
@@ -179,289 +165,44 @@
       </div>
       <div class="verify-entry">
         <div class="otp-boxes" id="verifyOtp"></div>
-        <button class="verify-btn" id="verifyCodeBtn" type="button" disabled>Verify</button>
+        <button class="btn btn-primary btn-sm" id="verifyCodeBtn" type="button" disabled>Verify</button>
       </div>
     </div>
     <div class="verify-progress" id="verifyProgress"><span id="verifyProgressBar"></span></div>
     <p id="verifyError" class="verify-banner-error" style="display:none;"></p>
     <div class="verify-success" id="verifySuccess">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+      <svg class="ic ic-lg"><use href="#i-check"/></svg>
       <span>Number verified - thank you! Your account is all set.</span>
     </div>
   </div>
-  <div class="topbar">
-    <div class="brand">
-      <div class="brand-mark" id="brandMark">IT</div>
-      <div class="brand-text">
-        <div class="name" id="brandName">IQBAL TRADER</div>
-        <div class="tag" id="brandTag">Order directly from your shop</div>
-      </div>
-    </div>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <button class="theme-toggle-btn theme-toggle-btn-inline" id="themeToggle" type="button" aria-label="Toggle light/dark mode">
-        <span class="theme-icon-dark">&#9789;</span><span class="theme-icon-light">&#9728;</span>
-      </button>
-      <button class="lang-btn" id="langBtn" type="button">اردو</button>
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Homepage banner - photos crossfade one after another, and the whole thing fades out as the customer scrolls down to the products -->
-  <div class="homepage-banner" id="homepageBanner" style="display:none;">
-    <div class="banner-track" id="bannerTrack"></div>
-  </div>
-
-  <div class="wrap">
-    <div class="hero" id="heroBox">
-      <h1 class="display"><span data-i18n="chooseYour">Choose your</span> <span class="accent" data-i18n="products">products</span></h1>
-      <p data-i18n="heroSubtitle">Add what you need to your cart, then confirm your order - our team will contact you on WhatsApp.</p>
-    </div>
-
-    <div class="new-arrivals-row" id="newArrivalsRow" style="display:none;">
-      <div class="new-arrivals-label" data-i18n="newArrivals">New arrivals</div>
-      <div class="new-arrivals-scroll" id="newArrivalsScroll"></div>
-    </div>
-
-    <div class="filter-bar">
-      <input class="search-input" id="searchInput" placeholder="Search products..." data-i18n-placeholder="searchProducts" />
-      <div class="category-filter-wrap" id="categoryFilterWrap" style="display:none;">
-        <button type="button" class="category-filter-btn" id="categoryFilterBtn">
-          <span class="cf-icon">&#9776;</span>
-          <span id="categoryFilterLabel">Category</span>
-          <span class="cf-chevron">&#9662;</span>
-        </button>
-        <div class="category-filter-panel" id="categoryFilterPanel" style="display:none;"></div>
-      </div>
-    </div>
-    <div class="category-chips" id="companyChips" style="margin-top:12px;"></div>
-
-    <div id="productGrid" class="grid"></div>
-    <p id="emptyMsg" class="empty-note" style="display:none;" data-i18n="noProductsListed">No products are listed right now.</p>
-  </div>
-
-  <p class="footer-note" data-i18n="footerNote">After placing your order, our team will contact you on WhatsApp.</p>
 </div>
 
-<!-- Sticky bottom bar - appears once something is added to the cart -->
-<div class="sticky-cart-bar" id="stickyCartBar" style="display:none;">
-  <div class="sticky-cart-info">
-    <span id="stickyCartCount">0 items</span>
-    <span id="stickyCartTotal">Rs 0</span>
-  </div>
-  <button class="btn btn-gold" id="stickyCartBtn" data-i18n="viewCart">View cart</button>
-</div>
+<!-- Every page of the site renders into this element (see the router in store.js) -->
+<main id="view" tabindex="-1"></main>
 
-<!-- Sidebar - Account & Cart, collapsible -->
-<div class="sidebar-overlay" id="sidebarOverlay" style="display:none;"></div>
-<div class="sidebar" id="sidebar">
-  <div class="sidebar-header">
-    <div class="sidebar-brand" id="sidebarBrand">IQBAL TRADER</div>
-    <button class="close-btn" id="closeSidebar">&times;</button>
-  </div>
-  <button class="sidebar-link" id="contactBtn" style="display:none;">
-    <span data-i18n="contact">Contact</span>
-    <span class="sidebar-caret" id="contactCaret">&#9662;</span>
-  </button>
-  <div class="sidebar-contact-panel" id="contactDropdown"></div>
-  <button class="sidebar-link" id="profileBtn">
-    <span data-i18n="account">Account</span>
-  </button>
-  <button class="sidebar-link" id="myOrdersBtn">
-    <span data-i18n="myOrders">My Orders</span>
-  </button>
-  <button class="sidebar-link" id="favoritesBtn">
-    <span data-i18n="myFavorites">My Favorites</span>
-    <span class="count" id="favoritesCount">0</span>
-  </button>
-  <button class="sidebar-link" id="feedbackBtn">
-    <span data-i18n="feedback">Feedback</span>
-  </button>
-  <button class="sidebar-link" id="settingsBtn">
-    <span data-i18n="settings">Settings</span>
-  </button>
-  <button class="sidebar-link" id="cartBtn">
-    <span data-i18n="cart">Cart</span>
-    <span class="count" id="cartCount">0</span>
-  </button>
-</div>
+<!-- J: Footer (filled by store.js so brands / contact details come from the database) -->
+<footer class="site-footer" id="siteFooter"></footer>
 
-<!-- Cart drawer -->
-<!-- Full product detail page (opens when a customer taps a product card) -->
-<div class="product-detail-overlay" id="productDetailOverlay" style="display:none;">
-  <div class="pd-page">
-    <div class="pd-topbar">
-      <button class="pd-back-btn" id="pdBackBtn">&#8592; <span data-i18n="back">Back</span></button>
+<!-- Forgot password -->
+<div class="modal-overlay" id="forgotOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+    <div class="modal-head">
+      <h2 id="forgotTitle" data-i18n="resetPassword">Reset password</h2>
+      <button class="icon-btn" id="closeForgot" type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
-    <div class="pd-breadcrumb" id="pdBreadcrumb"></div>
-    <div class="pd-body">
-      <div class="pd-gallery">
-        <div class="pd-main-image-box" id="pdMainImageBox"></div>
-        <div class="pd-thumbs" id="pdThumbs"></div>
-      </div>
-      <div class="pd-info">
-        <div class="pd-top-row">
-          <div class="pd-category" id="pdCategory"></div>
-          <button class="fav-btn pd-fav-btn" id="pdFavBtn" type="button" aria-label="Favorite">&#9825;</button>
-        </div>
-        <h1 class="pd-title" id="pdTitle"></h1>
-        <div class="pd-rating" id="pdRating"></div>
-        <div class="pd-price-row" id="pdPriceRow"></div>
-        <div class="pd-unit-toggle-slot" id="pdUnitToggleSlot"></div>
-        <div class="pd-desc" id="pdDesc"></div>
-        <div class="pd-stock-row" id="pdStockRow"></div>
-        <div class="pd-qty-row" id="pdQtyRow"></div>
-        <div class="pd-actions" id="pdActions"></div>
-      </div>
-    </div>
-    <div class="pd-related-section" id="pdRelatedSection" style="display:none;">
-      <div class="pd-related-label" data-i18n="youMayAlsoLike">You may also like</div>
-      <div class="pd-related-scroll" id="pdRelatedScroll"></div>
-    </div>
+    <p class="muted" data-i18n="resetPasswordNote">Enter the WhatsApp number on your account. We'll send a new password to it.</p>
+    <div class="field"><label for="f_whatsapp" data-i18n="whatsappNumber">WhatsApp number</label><input id="f_whatsapp" placeholder="03xx xxxxxxx" inputmode="tel" /></div>
+    <p id="forgotError" class="form-error" style="display:none;"></p>
+    <p id="forgotMsg" class="form-ok" style="display:none;"></p>
+    <button class="btn btn-primary btn-block" id="forgotSubmitBtn" type="button" data-i18n="sendNewPassword">Send new password</button>
   </div>
 </div>
 
-<div class="overlay" id="cartOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 data-i18n="yourCart">Your cart</h2>
-      <button class="close-btn" id="closeCart">&times;</button>
-    </div>
-    <div id="cartLines"></div>
-    <div id="cartEmptyNote" class="empty-note" style="display:none;" data-i18n="cartEmpty">Your cart is empty.</div>
-    <div id="cartTotalRow" class="total-row" style="display:none;">
-      <span data-i18n="total">Total</span>
-      <span id="cartTotal">Rs 0</span>
-    </div>
-    <button class="btn btn-gold" id="checkoutBtn" style="width:100%;" data-i18n="reviewOrder">Review order</button>
-  </div>
-</div>
+<!-- Generic modal (reviews, feedback, order success...) -->
+<div class="modal-overlay" id="modalRoot" hidden></div>
 
-<!-- Checkout review (no forms - just the saved profile + confirm) -->
-<div class="overlay" id="checkoutOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 data-i18n="confirmOrder">Confirm order</h2>
-      <button class="close-btn" id="closeCheckout">&times;</button>
-    </div>
-    <p class="info-note" data-i18n="checkoutNote">This order will be placed using your saved details below. Need to change something? Use the "Edit info" link.</p>
-    <div id="checkoutProfileBox"></div>
-    <div class="field"><label data-i18n="orderNote">Order note (optional)</label><textarea id="checkoutNote" rows="2" placeholder="e.g. deliver after 5pm" data-i18n-placeholder="orderNotePlaceholder"></textarea></div>
-    <p id="checkoutError" class="error-text" style="display:none;"></p>
-    <button class="btn btn-gold" id="submitOrderBtn" style="width:100%; margin-top:6px;" data-i18n="placeOrder">Place order</button>
-  </div>
-</div>
-
-<!-- Profile / account modal -->
-<div class="overlay" id="profileOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 data-i18n="yourAccount">Your account</h2>
-      <button class="close-btn" id="closeProfile">&times;</button>
-    </div>
-    <div class="field"><label data-i18n="yourName">Your name</label><input id="p_name" /></div>
-    <div class="field" id="p_shop_field"><label data-i18n="shopName">Shop name</label><input id="p_shop" /></div>
-    <div class="field"><label data-i18n="phoneNumber">Phone / cell number</label><input id="p_phone" /></div>
-    <div class="field"><label data-i18n="address">Address</label><textarea id="p_address" rows="2"></textarea></div>
-    <p id="profileError" class="error-text" style="display:none;"></p>
-    <p id="profileMsg" class="info-note" style="display:none; color:#8fd19e;" data-i18n="saved">Saved.</p>
-    <button class="btn btn-gold" id="saveProfileBtn" style="width:100%;" data-i18n="saveChanges">Save changes</button>
-    <button class="btn btn-outline" id="logoutBtn" style="width:100%; margin-top:10px;" data-i18n="logOut">Log out</button>
-  </div>
-</div>
-
-<!-- Success -->
-<div class="overlay" id="successOverlay" style="display:none;">
-  <div class="sheet success-box">
-    <div class="icon">&#10003;</div>
-    <h2 data-i18n="orderReceived">Order received!</h2>
-    <p style="color:var(--paper-dim); font-size:13.5px;" data-i18n="orderReceivedNote">Thank you! Our team will contact you on WhatsApp shortly.</p>
-    <button class="btn btn-gold" id="successCloseBtn" style="margin-top:16px;" data-i18n="ok">OK</button>
-  </div>
-</div>
-
-<!-- My Orders -->
-<div class="overlay" id="myOrdersOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 data-i18n="myOrders">My Orders</h2>
-      <button class="close-btn" id="closeMyOrders">&times;</button>
-    </div>
-    <div id="myOrdersList"></div>
-    <div id="myOrdersEmptyNote" class="empty-note" style="display:none;" data-i18n="noOrdersYet">You haven't placed any orders yet.</div>
-  </div>
-</div>
-
-<!-- My Favorites -->
-<div class="overlay" id="favoritesOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 data-i18n="myFavorites">My Favorites</h2>
-      <button class="close-btn" id="closeFavorites">&times;</button>
-    </div>
-    <div id="favoritesList"></div>
-    <div id="favoritesEmptyNote" class="empty-note" style="display:none;" data-i18n="noFavoritesYet">You haven't saved any products yet - tap the heart on a product to save it here.</div>
-  </div>
-</div>
-
-<!-- Product reviews (ratings + feedback for one product) -->
-<div class="overlay" id="reviewsOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 id="reviewsTitle" data-i18n="ratingsReviews">Ratings &amp; Reviews</h2>
-      <button class="close-btn" id="closeReviews">&times;</button>
-    </div>
-    <div id="reviewsSummaryBox" class="reviews-summary"></div>
-    <div class="field">
-      <label data-i18n="yourRating">Your rating</label>
-      <div class="star-picker" id="reviewStarPicker">
-        <span class="star-pick" data-val="1">&#9733;</span><span class="star-pick" data-val="2">&#9733;</span><span class="star-pick" data-val="3">&#9733;</span><span class="star-pick" data-val="4">&#9733;</span><span class="star-pick" data-val="5">&#9733;</span>
-      </div>
-    </div>
-    <div class="field"><label data-i18n="yourReviewOptional">Your review (optional)</label><textarea id="reviewComment" rows="2" placeholder="What did you think?" data-i18n-placeholder="whatDidYouThink"></textarea></div>
-    <p id="reviewError" class="error-text" style="display:none;"></p>
-    <button class="btn btn-gold" id="submitReviewBtn" style="width:100%;" data-i18n="submitReview">Submit review</button>
-    <div id="reviewsList" style="margin-top:16px;"></div>
-  </div>
-</div>
-
-<!-- General feedback (service / website, not tied to one product) -->
-<div class="overlay" id="feedbackOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 data-i18n="feedback">Feedback</h2>
-      <button class="close-btn" id="closeFeedback">&times;</button>
-    </div>
-    <p class="info-note" data-i18n="feedbackNote">Tell us how we're doing - about our service, delivery, or this website.</p>
-    <div class="field">
-      <label data-i18n="yourRating">Your rating</label>
-      <div class="star-picker" id="feedbackStarPicker">
-        <span class="star-pick" data-val="1">&#9733;</span><span class="star-pick" data-val="2">&#9733;</span><span class="star-pick" data-val="3">&#9733;</span><span class="star-pick" data-val="4">&#9733;</span><span class="star-pick" data-val="5">&#9733;</span>
-      </div>
-    </div>
-    <div class="field"><label data-i18n="yourFeedbackOptional">Your feedback (optional)</label><textarea id="feedbackComment" rows="2" placeholder="What did you think?" data-i18n-placeholder="whatDidYouThink"></textarea></div>
-    <p id="feedbackError" class="error-text" style="display:none;"></p>
-    <button class="btn btn-gold" id="submitFeedbackBtn" style="width:100%;" data-i18n="submitFeedback">Submit feedback</button>
-    <div id="feedbackList" style="margin-top:16px;"></div>
-  </div>
-</div>
-
-<!-- Settings - change password -->
-<div class="overlay" id="settingsOverlay" style="display:none;">
-  <div class="sheet">
-    <div class="sheet-header">
-      <h2 data-i18n="settings">Settings</h2>
-      <button class="close-btn" id="closeSettings">&times;</button>
-    </div>
-    <div class="field"><label data-i18n="currentPassword">Current password</label><input id="st_current" type="password" /></div>
-    <div class="field"><label data-i18n="newPassword">New password</label><input id="st_new" type="password" placeholder="At least 6 characters" data-i18n-placeholder="atLeast6Chars" /></div>
-    <div class="field"><label data-i18n="confirmNewPassword">Confirm new password</label><input id="st_confirm" type="password" /></div>
-    <p id="settingsError" class="error-text" style="display:none;"></p>
-    <p id="settingsMsg" class="info-note" style="display:none; color:#8fd19e;" data-i18n="passwordChanged">Password changed.</p>
-    <button class="btn btn-gold" id="saveSettingsBtn" style="width:100%;" data-i18n="changePassword">Change password</button>
-  </div>
-</div>
+<!-- Small pop-up messages -->
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
 
 <script src="store.js"></script>
 </body>
