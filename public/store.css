@@ -257,8 +257,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero::before { width: 420px; height: 160px; top: 30px; left: -80px; }
 .hero::after { width: 520px; height: 190px; top: 10px; right: 8%; }
 .hero { padding-bottom: 46px; }
-.hero-viewport { position: relative; display: grid; min-height: 470px; }
-.slide { grid-area: 1 / 1; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 20px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility .7s; padding: 30px 76px 70px; width: 100%; max-width: 1280px; margin: 0 auto; }
+.hero-viewport { position: relative; display: grid; overflow: hidden; transition: height .35s ease; }
+.slide { grid-area: 1 / 1; align-self: start; min-height: 470px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 20px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility .7s; padding: 30px 76px 70px; width: 100%; max-width: 1280px; margin: 0 auto; }
 .slide.active { opacity: 1; visibility: visible; z-index: 2; }
 .slide-copy { position: relative; z-index: 2; }
 .slide-badge { display: inline-block; background: var(--yellow); color: var(--navy); font-weight: 800; font-size: 13.5px; padding: 8px 18px; border-radius: 999px; box-shadow: var(--shadow-sm); margin-bottom: 16px; }
@@ -276,7 +276,8 @@ html[lang="ur"] .slide-title .script { font-family: inherit; font-weight: 800; }
 .slide-logos a:first-child { border-inline-start: 0; padding-inline-start: 0; }
 .slide-logos a:hover { transform: translateY(-2px) scale(1.04); }
 .slide-photo { position: absolute; inset: 0; background-size: cover; background-position: center; }
-.slide.photo { display: block; padding: 0; max-width: none; min-height: 470px; }
+.slide.photo { display: block; padding: 0; max-width: none; min-height: 0; }
+.slide.photo img { width: 100%; height: auto; display: block; max-height: 540px; object-fit: cover; object-position: center; }
 .slide.photo .slide-copy { position: absolute; bottom: 84px; inset-inline-start: 76px; }
 
 .showcase { position: relative; height: 100%; min-height: 340px; display: flex; align-items: flex-end; justify-content: center; }
@@ -719,6 +720,7 @@ a.benefit { cursor: pointer; }
   .slide-tag, .slide-cta, .slide-logos { justify-content: center; }
   .slide.photo .slide-copy { inset-inline-start: 24px; }
   .hero-viewport { min-height: 0; }
+  .slide.photo img { max-height: none; object-fit: contain; }
   .showcase { min-height: 260px; order: 2; }
   .hero-arrow { top: 160px; width: 40px; height: 40px; }
   .hero-arrow.prev { inset-inline-start: 8px; }
@@ -836,3 +838,10 @@ a.benefit { cursor: pointer; }
   .slide-tag i { display: none; }
   .slide-tag { gap: 4px 12px; }
 }
+
+@media (max-width: 1024px) { .slide { min-height: 0; } }
+
+/* dots strip must never swallow taps meant for the arrows */
+.hero-dots { pointer-events: none; }
+.hero-dots button { pointer-events: auto; }
+@media (max-width: 720px) { .hero-dots { bottom: 60px; padding: 0 56px; flex-wrap: wrap; } }

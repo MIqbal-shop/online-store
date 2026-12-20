@@ -636,7 +636,7 @@
       </div>${showcaseHtml(pickShowcase(b.products, 4), false)}</div>`);
     });
     (store.banner_images || []).filter(Boolean).forEach((url) => {
-      slides.push(`<div class="slide photo"><div class="slide-photo" style="background-image:url('${esc(url).replace(/'/g, '%27')}')"></div><div class="slide-copy"><a class="btn btn-yellow btn-lg" href="#/products">${t('shopNow')}${icon('arrow-right', 'ic-flip')}</a></div></div>`);
+      slides.push(`<a class="slide photo" href="#/products" aria-label="${esc(t('shopNow'))}"><img src="${esc(url)}" alt="" /></a>`);
     });
     return slides;
   }
@@ -700,8 +700,12 @@
     const vp = $('heroViewport'); if (!vp) return;
     const slides = [...vp.querySelectorAll('.slide')]; const dots = [...document.querySelectorAll('.hero-dots button')];
     heroIndex = 0;
-    const show = (i) => { heroIndex = (i + slides.length) % slides.length; slides.forEach((s, k) => s.classList.toggle('active', k === heroIndex)); dots.forEach((d, k) => d.classList.toggle('active', k === heroIndex)); };
+    // The hero is as tall as the slide being shown, so wide banner photos are never cropped or padded.
+    const fit = () => { const a = slides[heroIndex]; if (a) vp.style.height = a.offsetHeight + 'px'; };
+    const show = (i) => { heroIndex = (i + slides.length) % slides.length; slides.forEach((s, k) => s.classList.toggle('active', k === heroIndex)); dots.forEach((d, k) => d.classList.toggle('active', k === heroIndex)); fit(); };
     show(0);
+    slides.forEach((sl) => sl.querySelectorAll('img').forEach((im) => im.addEventListener('load', fit)));
+    window.addEventListener('resize', fit);
     const start = () => { if (heroTimer) clearInterval(heroTimer); if (slides.length > 1) heroTimer = setInterval(() => show(heroIndex + 1), CONFIG.HERO_AUTOPLAY_MS); };
     start();
     const hero = document.querySelector('.hero');
