@@ -25,7 +25,7 @@
     // Paste your page links here; an icon with an empty link is not shown.
     SOCIAL: { facebook: '', youtube: '', instagram: '' },
     // Colour theme: 'classic' (blue), 'emerald' (green + gold), 'royal' (purple + pink + gold), 'sunset' (teal + coral + cream), 'fire' (red + yellow + orange), 'electric' (bright blue + orange + aqua), 'candy' (pink + yellow + violet).
-    THEME: 'fire',
+    THEME: 'classic',
     HERO_AUTOPLAY_MS: 6500,
     PAGE_SIZE: 24,
   };
