@@ -375,6 +375,41 @@ async function init() {
   // "cover" photo (images[0]) so every existing query/UI that only reads
   // `image` keeps working untouched; `images` is the fuller gallery.
   await pool.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS images JSONB DEFAULT '[]'::jsonb`);
+  // ---- Returns ----
+  // A customer can ask to return items from a confirmed order (within the
+  // return window), attaching a photo of the bill. The admin approves or
+  // rejects it; on approval the admin picks HOW the goods come back
+  // ('self' = customer brings them to the address, 'tcs' = customer sends
+  // them by TCS/courier to the address) and the address + instructions are
+  // shown to the customer on their Returns page. Policy text, window and
+  // the receiving address are editable from the admin panel (Returns tab).
+  await pool.query(`ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS return_policy TEXT`);
+  await pool.query(`ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS return_window_days INTEGER DEFAULT 7`);
+  await pool.query(`ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS return_address TEXT`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS return_requests (
+      id SERIAL PRIMARY KEY,
+      order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+      customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+      customer_name TEXT,
+      whatsapp TEXT,
+      phone TEXT,
+      items JSONB NOT NULL DEFAULT '[]'::jsonb,
+      reason TEXT,
+      details TEXT,
+      bill_image TEXT,
+      photos JSONB DEFAULT '[]'::jsonb,
+      status TEXT NOT NULL DEFAULT 'pending',
+      admin_note TEXT,
+      return_method TEXT,
+      return_address TEXT,
+      return_phone TEXT,
+      courier TEXT,
+      tracking_no TEXT,
+      created_at TIMESTAMP DEFAULT NOW(),
+      updated_at TIMESTAMP DEFAULT NOW()
+    )
+  `);
 }
 
 module.exports = { pool, init };
