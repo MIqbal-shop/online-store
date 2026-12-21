@@ -710,4 +710,82 @@ router.delete('/password-resets/:id', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// ---- Returns ----
+
+router.get('/return-settings', async (req, res, next) => {
+  try {
+    const { rows } = await pool.query('SELECT return_policy, return_window_days, return_address FROM store_settings WHERE id=1');
+    const r = rows[0] || {};
+    res.json({ return_policy: r.return_policy || '', return_window_days: r.return_window_days || 7, return_address: r.return_address || '' });
+  } catch (err) { next(err); }
+});
+
+router.put('/return-settings', async (req, res, next) => {
+  try {
+    const days = Math.max(1, Math.min(90, parseInt(req.body.return_window_days, 10) || 7));
+    await pool.query(
+      'UPDATE store_settings SET return_policy=$1, return_window_days=$2, return_address=$3 WHERE id=1',
+      [String(req.body.return_policy || '').slice(0, 4000), days, String(req.body.return_address || '').slice(0, 500)]
+    );
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+router.get('/returns', async (req, res, next) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT * FROM return_requests
+       ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created_at DESC LIMIT 300`
+    );
+    res.json({ returns: rows });
+  } catch (err) { next(err); }
+});
+
+// PUT /api/admin/returns/:id
+// body: { action: 'approve'|'reject'|'complete'|'reopen', admin_note, return_method: 'self'|'tcs',
+//         return_address, return_phone, courier, tracking_no }
+router.put('/returns/:id', async (req, res, next) => {
+  try {
+    const { action } = req.body;
+    const note = String(req.body.admin_note || '').trim().slice(0, 1000);
+    const { rows: cur } = await pool.query('SELECT * FROM return_requests WHERE id=$1', [req.params.id]);
+    if (!cur[0]) return res.status(404).json({ error: 'Return request not found.' });
+    let q;
+    if (action === 'approve') {
+      const method = req.body.return_method === 'tcs' ? 'tcs' : req.body.return_method === 'self' ? 'self' : null;
+      if (!method) return res.status(400).json({ error: 'Choose how the goods come back (bring in person or send by TCS).' });
+      const address = String(req.body.return_address || '').trim().slice(0, 500);
+      if (!address) return res.status(400).json({ error: 'Enter the address the customer should bring / send the goods to.' });
+      q = await pool.query(
+        `UPDATE return_requests SET status='approved', admin_note=$1, return_method=$2, return_address=$3, return_phone=$4,
+           courier=$5, updated_at=NOW() WHERE id=$6 RETURNING *`,
+        [note, method, address, String(req.body.return_phone || '').trim().slice(0, 40),
+          method === 'tcs' ? (String(req.body.courier || '').trim().slice(0, 60) || 'TCS') : null, req.params.id]
+      );
+    } else if (action === 'reject') {
+      if (!note) return res.status(400).json({ error: 'Please write a short reason so the customer knows why.' });
+      q = await pool.query(`UPDATE return_requests SET status='rejected', admin_note=$1, updated_at=NOW() WHERE id=$2 RETURNING *`, [note, req.params.id]);
+    } else if (action === 'complete') {
+      q = await pool.query(
+        `UPDATE return_requests SET status='completed', tracking_no=COALESCE(NULLIF($1,''), tracking_no),
+           admin_note=COALESCE(NULLIF($2,''), admin_note), updated_at=NOW() WHERE id=$3 RETURNING *`,
+        [String(req.body.tracking_no || '').trim().slice(0, 60), note, req.params.id]
+      );
+    } else if (action === 'reopen') {
+      q = await pool.query(`UPDATE return_requests SET status='pending', updated_at=NOW() WHERE id=$1 RETURNING *`, [req.params.id]);
+    } else {
+      return res.status(400).json({ error: 'Unknown action.' });
+    }
+    res.json({ return: q.rows[0] });
+  } catch (err) { next(err); }
+});
+
+router.delete('/returns/:id', async (req, res, next) => {
+  try {
+    const r = await pool.query('DELETE FROM return_requests WHERE id=$1', [req.params.id]);
+    if (!r.rowCount) return res.status(404).json({ error: 'Return request not found.' });
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
 module.exports = router;

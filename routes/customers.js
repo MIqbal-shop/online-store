@@ -4,6 +4,7 @@ const router = express.Router();
 const { pool } = require('../db');
 const { hashPassword, makeSalt, verifyPassword, createSession, destroySession, requireCustomer } = require('../auth');
 const { tryTemplateOrDrop } = require('../whatsapp');
+const { uploadImage } = require('../storage');
 
 const TPL_PASSWORD_RESET = process.env.WHATSAPP_TEMPLATE_PASSWORD_RESET || 'password_reset';
 
@@ -331,6 +332,83 @@ router.delete('/me/favorites/:productId', requireCustomer, async (req, res, next
   try {
     await pool.query('DELETE FROM favorites WHERE customer_id=$1 AND product_id=$2', [req.customerId, req.params.productId]);
     res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+// ---- Returns ----
+
+// POST /api/customers/me/upload-image - body: { data: "data:image/...;base64,...", filename }
+// One photo per call (bill / product photo for a return request). The
+// storefront shrinks the photo first, so it stays well under the host's
+// request-size limit; storage.js enforces a 3MB cap regardless.
+router.post('/me/upload-image', requireCustomer, async (req, res, next) => {
+  try {
+    const { data } = req.body;
+    if (!data) return res.status(400).json({ error: 'No photo received.' });
+    const url = await uploadImage(data, 'return-' + req.customerId);
+    res.json({ url });
+  } catch (err) { next(err); }
+});
+
+const RETURN_REASONS = ['Damaged / broken', 'Wrong item received', 'Expired / near expiry', 'Quantity mismatch', 'Quality issue', 'Other'];
+const isHttpUrl = (u) => typeof u === 'string' && /^https?:\/\//i.test(u) && u.length < 1000;
+
+// GET /api/customers/me/returns - the shopper's own return requests.
+router.get('/me/returns', requireCustomer, async (req, res, next) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM return_requests WHERE customer_id=$1 ORDER BY created_at DESC', [req.customerId]);
+    res.json({ returns: rows });
+  } catch (err) { next(err); }
+});
+
+// POST /api/customers/me/returns
+// body: { order_id, items: [{ order_item_id, quantity }], reason, details, bill_image, photos: [] }
+router.post('/me/returns', requireCustomer, async (req, res, next) => {
+  try {
+    const { order_id, items, reason, details, bill_image, photos } = req.body;
+    if (!Number.isInteger(Number(order_id))) return res.status(400).json({ error: 'Please choose the order you want to return items from.' });
+    if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'Select at least one item to return.' });
+    if (!RETURN_REASONS.includes(reason)) return res.status(400).json({ error: 'Please choose a reason for the return.' });
+    if (!isHttpUrl(bill_image)) return res.status(400).json({ error: 'Please attach a photo of your bill.' });
+    const photoList = Array.isArray(photos) ? photos.filter(isHttpUrl).slice(0, 3) : [];
+
+    const { rows: oRows } = await pool.query('SELECT * FROM orders WHERE id=$1 AND customer_id=$2', [Number(order_id), req.customerId]);
+    const order = oRows[0];
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
+    if (order.status !== 'confirmed') return res.status(400).json({ error: 'Only confirmed orders can be returned.' });
+
+    const { rows: sRows } = await pool.query('SELECT return_window_days FROM store_settings WHERE id=1');
+    const windowDays = (sRows[0] && sRows[0].return_window_days) || 7;
+    const since = new Date(order.confirmed_at || order.order_date);
+    if (Date.now() - since.getTime() > windowDays * 86400000) {
+      return res.status(400).json({ error: `The ${windowDays}-day return window for this order has closed. Please contact us on WhatsApp.` });
+    }
+
+    const { rows: open } = await pool.query(`SELECT id FROM return_requests WHERE order_id=$1 AND status IN ('pending','approved')`, [order.id]);
+    if (open.length) return res.status(400).json({ error: `You already have an open return request (#${open[0].id}) for this order.` });
+
+    const { rows: oi } = await pool.query('SELECT * FROM order_items WHERE order_id=$1', [order.id]);
+    const picked = [];
+    for (const it of items) {
+      const line = oi.find((x) => x.id === Number(it.order_item_id));
+      if (!line) return res.status(400).json({ error: 'One of the selected items is not part of this order.' });
+      const have = Number(line.confirmed_quantity != null ? line.confirmed_quantity : line.quantity);
+      const qty = Number(it.quantity);
+      if (!(qty > 0) || qty > have) return res.status(400).json({ error: `Invalid quantity for ${line.product_name} (you received ${have}).` });
+      if (picked.some((x) => x.order_item_id === line.id)) continue;
+      picked.push({ order_item_id: line.id, product_name: line.product_name, unit: line.unit, quantity: qty, price: Number(line.price) });
+    }
+    if (!picked.length) return res.status(400).json({ error: 'Select at least one item to return.' });
+
+    const { rows: cRows } = await pool.query('SELECT * FROM customers WHERE id=$1', [req.customerId]);
+    const cust = cRows[0] || {};
+    const { rows } = await pool.query(
+      `INSERT INTO return_requests (order_id, customer_id, customer_name, whatsapp, phone, items, reason, details, bill_image, photos)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+      [order.id, req.customerId, cust.name || order.customer_name, cust.whatsapp || order.whatsapp, cust.phone || order.phone,
+        JSON.stringify(picked), reason, String(details || '').trim().slice(0, 1000), bill_image, JSON.stringify(photoList)]
+    );
+    res.json({ return: rows[0] });
   } catch (err) { next(err); }
 });
 

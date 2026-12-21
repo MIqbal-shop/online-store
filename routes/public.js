@@ -14,7 +14,7 @@ router.get('/store-info', async (req, res, next) => {
       `SELECT store_name, tagline, logo_image, banner_image, banner_images,
               contact_whatsapp, contact_phone, contact_email,
               contact_whatsapp_list, contact_phone_list, contact_email_list,
-              floating_whatsapp
+              floating_whatsapp, return_policy, return_window_days
        FROM store_settings WHERE id=1`
     );
     const row = rows[0] || {};
@@ -29,6 +29,8 @@ router.get('/store-info', async (req, res, next) => {
         contact_phone: orFallback(row.contact_phone_list, row.contact_phone),
         contact_email: orFallback(row.contact_email_list, row.contact_email),
         floating_whatsapp: row.floating_whatsapp || '',
+        return_policy: row.return_policy || '',
+        return_window_days: row.return_window_days || 7,
       },
     });
   } catch (err) { next(err); }
