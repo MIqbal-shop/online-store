@@ -24,6 +24,8 @@
     FREE_SHIPPING_MIN: 2000,
     // Paste your page links here; an icon with an empty link is not shown.
     SOCIAL: { facebook: '', youtube: '', instagram: '' },
+    // Colour theme: 'classic' (blue), 'emerald' (green + gold), 'royal' (purple + pink + gold), 'sunset' (teal + coral + cream), 'fire' (red + yellow + orange), 'electric' (bright blue + orange + aqua), 'candy' (pink + yellow + violet).
+    THEME: 'fire',
     HERO_AUTOPLAY_MS: 6500,
     PAGE_SIZE: 24,
   };
@@ -331,6 +333,7 @@
       <a class="dd-link" href="#/orders">${icon('package')}${t('myOrders')}</a>
       <a class="dd-link" href="#/wishlist">${icon('heart')}${t('wishlist')}</a>
       <a class="dd-link" href="#/track">${icon('truck')}${t('navTrack')}</a>
+      <a class="dd-link" href="#/returns">${icon('rotate')}Returns</a>
       <a class="dd-link" href="#/account?tab=password">${icon('shield')}Settings</a>
       <button class="dd-link danger" type="button" data-act="logout">${icon('logout')}${t('logOut')}</button>`;
   }
@@ -351,7 +354,7 @@
       + `<div class="dr-sub">${brands.map((b) => `<a href="#/brand/${b.slug}">${esc(b.name)}</a>`).join('')}</div>`
       + L('#/products', 'package', t('navProducts'))
       + (cats.length ? `<div class="dr-sub">${cats.map((c) => `<a href="#/products?category=${encodeURIComponent(c.name)}">${esc(c.name)}</a>`).join('')}</div>` : '')
-      + L('#/about', 'help', t('navAbout')) + L('#/contact', 'phone', t('navContact')) + L('#/track', 'truck', t('navTrack')) + L('#/faq', 'help', t('navFaq'))
+      + L('#/about', 'help', t('navAbout')) + L('#/contact', 'phone', t('navContact')) + L('#/track', 'truck', t('navTrack')) + L('#/returns', 'rotate', 'Returns') + L('#/faq', 'help', t('navFaq'))
       + L('#/offers', 'flame', t('navOffers'), 'offers') + '<div class="dr-sep"></div>'
       + `<button class="dr-link" type="button" data-act="lang">${icon('help')}<span>${lang === 'ur' ? 'English' : 'اردو'}</span></button>`
       + (customer
@@ -399,7 +402,7 @@
             <li><a href="#/about">${t('navAbout')}</a></li><li><a href="#/contact">${t('navContact')}</a></li></ul></div>
           <div><h4>${t('navBrands')}</h4><ul>${brands.map((b) => `<li><a href="#/brand/${b.slug}">${esc(b.name)}</a></li>`).join('')}</ul></div>
           <div class="f-support"><h4>Customer Support</h4><ul>
-            <li><a href="#/track">${t('navTrack')}</a></li><li><a href="#/orders">${t('myOrders')}</a></li><li><a href="#/faq">${t('navFaq')}</a></li>
+            <li><a href="#/track">${t('navTrack')}</a></li><li><a href="#/orders">${t('myOrders')}</a></li><li><a href="#/faq">${t('navFaq')}</a></li><li><a href="#/returns">Returns</a></li>
             <li><a href="#/account">${t('myAccount')}</a></li><li><a href="#/wishlist">${t('wishlist')}</a></li></ul></div>
           <div><h4>Contact Information</h4><ul class="f-contact">
             ${wa.map((n) => `<li>${icon('whatsapp')}<a href="https://wa.me/${String(n).replace(/[^0-9]/g, '')}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}
@@ -576,7 +579,7 @@
     return { name, parts, q, path: parts.join('/') };
   }
   const PROTECTED = new Set(['checkout', 'account', 'wishlist', 'orders']);
-  const PAGE_TITLES = { home: '', brands: 'Our Brands', products: 'Products', product: 'Product', offers: 'Special Offers', cart: 'Cart', checkout: 'Checkout', login: 'Login', register: 'Create Account', account: 'My Account', wishlist: 'Wishlist', orders: 'My Orders', track: 'Track Order', about: 'About Us', contact: 'Contact Us', faq: 'FAQ' };
+  const PAGE_TITLES = { home: '', brands: 'Our Brands', products: 'Products', product: 'Product', offers: 'Special Offers', cart: 'Cart', checkout: 'Checkout', login: 'Login', register: 'Create Account', account: 'My Account', wishlist: 'Wishlist', orders: 'My Orders', track: 'Track Order', about: 'About Us', contact: 'Contact Us', faq: 'FAQ', returns: 'Returns' };
 
   function route(force) {
     if (!bootDone) return;
@@ -588,7 +591,7 @@
     currentRoute = r; lastPath = r.path;
     if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
     closeDrawer(); hideSuggest(); $('accountMenu').hidden = true; $('accountBtn').setAttribute('aria-expanded', 'false');
-    const fn = { home: renderHome, brands: renderBrandsPage, products: renderListing, offers: renderListing, product: renderProductPage, cart: renderCart, checkout: renderCheckout, login: renderLogin, register: renderRegister, account: renderAccount, wishlist: renderWishlist, orders: renderOrders, track: renderTrack, about: renderAbout, contact: renderContact, faq: renderFaq }[r.name];
+    const fn = { home: renderHome, brands: renderBrandsPage, products: renderListing, offers: renderListing, product: renderProductPage, cart: renderCart, checkout: renderCheckout, login: renderLogin, register: renderRegister, account: renderAccount, wishlist: renderWishlist, orders: renderOrders, track: renderTrack, returns: renderReturns, about: renderAbout, contact: renderContact, faq: renderFaq }[r.name];
     document.title = (PAGE_TITLES[r.name] ? PAGE_TITLES[r.name] + ' | ' : '') + (store.store_name || 'IQBAL TRADER');
     const navKey = { product: 'products' }[r.name] || r.name;
     document.querySelectorAll('[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === navKey));
@@ -667,7 +670,7 @@
           <a class="benefit" href="#/faq">${icon('truck')}<div><b>Free Shipping</b><small>On Orders Above Rs. ${CONFIG.FREE_SHIPPING_MIN}</small></div></a>
           <a class="benefit" href="#/about">${icon('shield')}<div><b>100% Original</b><small>Products</small></div></a>
           <a class="benefit" href="#/contact">${icon('headset')}<div><b>24/7 Support</b><small>Always Here for You</small></div></a>
-          <a class="benefit" href="#/faq">${icon('gift')}<div><b>Easy Returns</b><small>Hassle-Free</small></div></a>
+          <a class="benefit" href="#/returns">${icon('gift')}<div><b>Easy Returns</b><small>Hassle-Free</small></div></a>
           <a class="benefit" href="#/offers">${icon('tag')}<div><b>Special Offers</b><small>Best Prices</small></div></a>
         </div>
 
@@ -1162,11 +1165,12 @@
     view().innerHTML = `<div class="container page"><div class="page-head"><div class="crumbs"><a href="#/">${t('navHome')}</a><span class="sep">›</span><span>${t('myOrders')}</span></div><h1 class="page-title">${t('myOrders')}</h1></div><div id="ordersBox"><div class="skeleton" style="height:160px"></div></div></div>`;
     try {
       const orders = await loadOrders(); if (currentRoute.name !== 'orders') return;
+      const rets = await loadReturns().catch(() => []);
       $('ordersBox').innerHTML = orders.length ? orders.map((o) => `<div class="order-card">
         <div class="oc-head"><div><div class="oc-id">Order #${o.id}</div><div class="oc-date">${esc(fmtDate(o.order_date))}</div></div><div>${o.altered ? '<span class="pill pill-adj">Adjusted</span>' : ''}${statusPill(o.status)}</div></div>
         <div class="oc-items">${orderItemsHtml(o)}</div>
         ${o.altered ? '<p class="muted" style="margin-top:8px">The quantity on some item(s) was changed by the shop before confirming - check the crossed-out vs bold amount.</p>' : ''}
-        <div class="oc-foot"><span class="oc-total">${money(orderTotal(o))}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline btn-sm" href="#/track?order=${o.id}">${icon('truck')}Track</a><button class="btn btn-primary btn-sm" data-act="reorder" data-id="${o.id}">${icon('rotate')}Reorder</button></div></div></div>`).join('')
+        <div class="oc-foot"><span class="oc-total">${money(orderTotal(o))}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline btn-sm" href="#/track?order=${o.id}">${icon('truck')}Track</a>${orderReturnable(o, rets) ? `<a class="btn btn-outline btn-sm" href="#/returns?order=${o.id}">${icon('rotate')}Return</a>` : ''}<button class="btn btn-primary btn-sm" data-act="reorder" data-id="${o.id}">${icon('rotate')}Reorder</button></div></div></div>`).join('')
         : `<div class="empty">${icon('package')}<h3>No orders yet</h3><p>You haven't placed any orders yet.</p><a class="btn btn-primary" href="#/products">${t('shopNow')}</a></div>`;
     } catch (e) { if ($('ordersBox')) $('ordersBox').innerHTML = `<p class="form-error">${esc(e.message)}</p>`; }
   }
@@ -1199,6 +1203,142 @@
         ${o.note ? `<p class="muted" style="margin-top:10px"><b>Your note:</b> ${esc(o.note)}</p>` : ''}
         <div class="oc-foot"><span class="oc-total">${money(orderTotal(o))}</span>${waNumber() ? `<a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="https://wa.me/${waNumber()}?text=${encodeURIComponent('Hello, I need help with my order #' + o.id)}">${icon('whatsapp')}Ask about this order</a>` : ''}</div></div>`;
     } catch (e) { if ($('trackBox')) $('trackBox').innerHTML = `<p class="form-error">${esc(e.message)}</p>`; }
+  }
+
+  /* ---------------- RETURNS ---------------- */
+  const RETURN_REASONS = ['Damaged / broken', 'Wrong item received', 'Expired / near expiry', 'Quantity mismatch', 'Quality issue', 'Other'];
+  const retWindowDays = () => Number(store.return_window_days) || 7;
+  // Used until the shop writes its own rules (Admin → Returns → Return rules).
+  const defaultReturnRules = () => [
+    `Return requests must be made within ${retWindowDays()} days of your order being confirmed.`,
+    'Only items that are damaged, wrong, expired or have a quality problem can be returned. Items must be unused and in their original packing.',
+    'Attach a clear photo of your bill. Photos of the item and its packing help us decide faster.',
+    'Our team reviews every request and replies on WhatsApp. You will see the decision on this page.',
+    'Once approved, you will see the address here – bring the items there yourself or send them by TCS.',
+    'After we receive and check the items, we will settle it with you on WhatsApp.',
+  ];
+  const returnRules = () => { const own = String(store.return_policy || '').split('\n').map((x) => x.trim()).filter(Boolean); return own.length ? own : defaultReturnRules(); };
+  let returnsCache = null, retBill = null, retPhotos = [];
+  async function loadReturns() { returnsCache = (await api('/api/customers/me/returns')).returns || []; return returnsCache; }
+  function orderReturnable(o, returns) {
+    if (!o || o.status !== 'confirmed') return false;
+    const since = new Date(o.confirmed_at || o.order_date).getTime();
+    if (!(Date.now() - since <= retWindowDays() * 864e5)) return false;
+    return !(returns || []).some((r) => r.order_id === o.id && (r.status === 'pending' || r.status === 'approved'));
+  }
+  const retStatus = { pending: ['pill-new', 'Under review'], approved: ['pill-confirmed', 'Approved'], rejected: ['pill-cancelled', 'Rejected'], completed: ['pill-confirmed', 'Completed'] };
+  const lineQty = (it) => Number(it.confirmed_quantity != null ? it.confirmed_quantity : it.quantity);
+
+  // Shrinks a photo in the browser first, so phone-camera pictures upload quickly.
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\//.test(file.type)) return reject(new Error('Please choose a photo (JPG or PNG).'));
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('Could not read that photo.'));
+      fr.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Could not open that photo.'));
+        img.onload = () => {
+          const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(img, 0, 0, c.width, c.height);
+          let q = 0.82, out = c.toDataURL('image/jpeg', q);
+          while (out.length > 2.2e6 && q > 0.4) { q -= 0.12; out = c.toDataURL('image/jpeg', q); }
+          resolve(out);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function retItemsHtml(o) {
+    return (o.items || []).map((it) => {
+      const have = lineQty(it);
+      return `<div class="ret-item"><label><input type="checkbox" data-id="${it.id}" class="ret-pick" /><span><b>${esc(it.product_name)}</b><small>You received ${have} ${esc(it.unit || '')} × ${money(it.price)}</small></span></label><div class="ret-qty"><small>Return qty</small><input type="number" class="ret-qty-in" data-id="${it.id}" min="0" max="${have}" step="any" value="${have}" inputmode="decimal" /></div></div>`;
+    }).join('');
+  }
+  const retPrevHtml = () => (retBill ? `<div class="ret-thumb"><img src="${retBill}" alt="Bill" /><button type="button" data-act="ret-rm-bill" aria-label="Remove">${icon('x')}</button></div>` : '');
+  const retPhotosHtml = () => retPhotos.map((p, i) => `<div class="ret-thumb"><img src="${p}" alt="Photo ${i + 1}" /><button type="button" data-act="ret-rm-photo" data-i="${i}" aria-label="Remove">${icon('x')}</button></div>`).join('');
+
+  function returnCardHtml(r) {
+    const [cls, label] = retStatus[r.status] || retStatus.pending;
+    const items = (r.items || []).map((it) => `${esc(it.product_name)} — ${it.quantity} ${esc(it.unit || '')}`).join('<br>');
+    const imgs = [r.bill_image, ...(r.photos || [])].filter(Boolean).map((u, i) => `<a class="ret-thumb sm" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${i ? 'Photo' : 'Bill'}" loading="lazy" /></a>`).join('');
+    let status = '';
+    if (r.status === 'pending') status = `<div class="ret-box wait">${icon('clock')}<div><b>We are reviewing your request</b><p>Our team will reply on WhatsApp. When it is approved, the address and steps appear here.</p></div></div>`;
+    else if (r.status === 'approved') {
+      const tcs = r.return_method === 'tcs';
+      status = `<div class="ret-box ok">${icon('check')}<div><b>Approved – ${tcs ? 'please send the items by ' + esc(r.courier || 'TCS') : 'please bring the items to us'}</b>
+        <div class="ret-addr"><small>${tcs ? 'Send to this address' : 'Bring the items to'}</small><div>${esc(r.return_address || '').replace(/\n/g, '<br>')}</div>${r.return_phone ? `<div class="ret-phone">${icon('phone')}<a href="tel:${esc(String(r.return_phone).replace(/[^0-9+]/g, ''))}">${esc(r.return_phone)}</a></div>` : ''}</div>
+        <p>${tcs ? `Write <b>Return #${r.id}</b> and your name on the parcel, then send us the TCS tracking number on WhatsApp.` : `Please show <b>Return #${r.id}</b> and your bill when you arrive.`}</p>
+        ${r.admin_note ? `<p class="ret-note"><b>Note from the shop:</b> ${esc(r.admin_note)}</p>` : ''}</div></div>`;
+    } else if (r.status === 'rejected') status = `<div class="ret-box no">${icon('x')}<div><b>Request not approved</b>${r.admin_note ? `<p>${esc(r.admin_note)}</p>` : ''}<p>If you think this is a mistake, please contact us on WhatsApp.</p></div></div>`;
+    else status = `<div class="ret-box ok">${icon('check')}<div><b>Return completed</b>${r.tracking_no ? `<p>Tracking no: <b>${esc(r.tracking_no)}</b></p>` : ''}${r.admin_note ? `<p class="ret-note">${esc(r.admin_note)}</p>` : ''}</div></div>`;
+    return `<div class="order-card ret-card">
+      <div class="oc-head"><div><div class="oc-id">Return #${r.id}${r.order_id ? ` · Order #${r.order_id}` : ''}</div><div class="oc-date">${esc(fmtDate(r.created_at))}</div></div><span class="pill ${cls}">${label}</span></div>
+      <div class="oc-items">${items}</div>
+      <p class="muted" style="margin-top:8px"><b>Reason:</b> ${esc(r.reason || '')}${r.details ? ' – ' + esc(r.details) : ''}</p>
+      ${imgs ? `<div class="ret-thumbs">${imgs}</div>` : ''}${status}</div>`;
+  }
+
+  async function renderReturns() {
+    const days = retWindowDays();
+    const steps = [['package', 'Choose your order', 'Pick the order and the items you want to return.'], ['tag', 'Attach your bill', 'Upload a clear photo of the bill (and the item if you can).'], ['clock', 'We review it', 'Our team checks it and replies on WhatsApp.'], ['truck', 'Bring or send it', 'After approval, bring the items to the address shown here or send them by TCS.']];
+    view().innerHTML = `<div class="container page">
+      <div class="page-head"><div class="crumbs"><a href="#/">${t('navHome')}</a><span class="sep">›</span><span>Returns</span></div><h1 class="page-title">Returns</h1><p class="page-sub">Something wrong with your order? Request a return in a few steps.</p></div>
+      <div class="ret-steps">${steps.map((s, i) => `<div class="ret-step"><span class="ret-n">${i + 1}</span>${icon(s[0])}<b>${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div>
+      <div class="card ret-policy"><h3>Return rules</h3><ul>${returnRules().map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted">Return window: <b>${days} days</b> from order confirmation.</p></div>
+      <div id="retBox"><div class="skeleton" style="height:200px"></div></div></div>`;
+    if (!customer) { $('retBox').innerHTML = `<div class="empty">${icon('rotate')}<h3>Log in to request a return</h3><p>Your orders are linked to your account. Log in to choose the order you want to return.</p><a class="btn btn-primary" href="#/login?next=%2Freturns">${t('login')}</a></div>`; return; }
+    try {
+      const [orders, returns] = await Promise.all([loadOrders(), loadReturns()]); if (currentRoute.name !== 'returns') return;
+      const eligible = orders.filter((o) => orderReturnable(o, returns));
+      const wanted = Number(currentRoute.q.get('order')); const first = eligible.find((o) => o.id === wanted) || eligible[0];
+      retBill = null; retPhotos = [];
+      const wa = waNumber();
+      const form = eligible.length ? `<div class="card ret-form" id="retForm"><h3>Request a return</h3>
+        <div class="field"><label for="ret_order">Order</label><select id="ret_order" data-act="ret-order">${eligible.map((o) => `<option value="${o.id}" ${o === first ? 'selected' : ''}>Order #${o.id} — ${esc(fmtDate(o.order_date))} — ${money(orderTotal(o))}</option>`).join('')}</select></div>
+        <div class="field"><label>Items to return</label><div id="retItems">${retItemsHtml(first)}</div></div>
+        <div class="two-col" style="gap:14px"><div class="field"><label for="ret_reason">Reason</label><select id="ret_reason">${RETURN_REASONS.map((r) => `<option>${esc(r)}</option>`).join('')}</select></div></div>
+        <div class="field"><label for="ret_details">Details (optional)</label><textarea id="ret_details" rows="3" maxlength="1000" placeholder="Tell us what happened"></textarea></div>
+        <div class="field"><label>Photo of your bill <span class="req">required</span></label><label class="ret-upload" for="ret_bill">${icon('tag')}<span>Tap to take or choose a photo of the bill</span></label><input type="file" id="ret_bill" accept="image/*" data-act="ret-bill" hidden /><div class="ret-thumbs" id="retBillPrev"></div></div>
+        <div class="field"><label>Photos of the item (optional, up to 3)</label><label class="ret-upload" for="ret_photos">${icon('package')}<span>Add photos of the item / packing</span></label><input type="file" id="ret_photos" accept="image/*" multiple data-act="ret-photos" hidden /><div class="ret-thumbs" id="retPhotoPrev"></div></div>
+        <label class="ret-agree"><input type="checkbox" id="ret_agree" /><span>I have read the return rules above.</span></label>
+        <p id="retError" class="form-error" style="display:none"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary btn-lg" data-act="ret-submit">${icon('rotate')}Send return request</button>${wa ? `<a class="btn btn-whatsapp btn-lg" id="retWa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('Hello, I want to return items from order #' + first.id + '. I will send the bill photo here.')}">${icon('whatsapp')}Message us instead</a>` : ''}</div></div>`
+        : `<div class="empty">${icon('rotate')}<h3>No orders can be returned right now</h3><p>Only confirmed orders within ${days} days, with no open return request, can be returned. If you need help, contact us on WhatsApp.</p>${wa ? `<a class="btn btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('Hello, I need help with a return.')}">${icon('whatsapp')}Message us</a>` : ''}</div>`;
+      $('retBox').innerHTML = form + (returns.length ? `<div class="section-head" style="margin-top:30px"><h2 class="section-title">My return requests</h2></div>${returns.map(returnCardHtml).join('')}` : '');
+    } catch (e) { if ($('retBox')) $('retBox').innerHTML = `<p class="form-error">${esc(e.message)}</p>`; }
+  }
+
+  async function submitReturn() {
+    const err = $('retError'); const btn = document.querySelector('[data-act="ret-submit"]');
+    const fail = (m) => { err.textContent = m; err.style.display = 'block'; err.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    err.style.display = 'none';
+    const orderId = Number($('ret_order').value);
+    const items = [...document.querySelectorAll('.ret-pick:checked')].map((c) => { const q = document.querySelector(`.ret-qty-in[data-id="${c.dataset.id}"]`); return { order_item_id: Number(c.dataset.id), quantity: Number(q.value), max: Number(q.max) }; });
+    if (!items.length) return fail('Tick at least one item you want to return.');
+    const badQty = items.find((i) => !(i.quantity > 0) || i.quantity > i.max); if (badQty) return fail('Please enter a valid return quantity (not more than you received).');
+    if (!retBill) return fail('Please attach a photo of your bill.');
+    if (!$('ret_agree').checked) return fail('Please confirm you have read the return rules.');
+    btn.disabled = true; btn.textContent = 'Uploading…';
+    try {
+      const up = async (d) => (await api('/api/customers/me/upload-image', { method: 'POST', body: JSON.stringify({ data: d }) })).url;
+      const bill_image = await up(retBill); const photos = []; for (const p of retPhotos) photos.push(await up(p));
+      await api('/api/customers/me/returns', { method: 'POST', body: JSON.stringify({ order_id: orderId, items: items.map((i) => ({ order_item_id: i.order_item_id, quantity: i.quantity })), reason: $('ret_reason').value, details: $('ret_details').value.trim(), bill_image, photos }) });
+      toast('Return request sent – we will reply on WhatsApp'); window.scrollTo(0, 0); renderReturns();
+    } catch (e) {
+      btn.disabled = false; btn.innerHTML = `${icon('rotate')}Send return request`;
+      fail(/not configured|upload/i.test(e.message) ? 'Photo upload is not working right now. Please use “Message us instead” and send the bill photo on WhatsApp.' : e.message);
+    }
+  }
+  async function addRetPhotos(files, single) {
+    const err = $('retError'); if (err) err.style.display = 'none';
+    try {
+      if (single) { retBill = await compressImage(files[0]); $('retBillPrev').innerHTML = retPrevHtml(); }
+      else { for (const f of [...files].slice(0, 3 - retPhotos.length)) retPhotos.push(await compressImage(f)); $('retPhotoPrev').innerHTML = retPhotosHtml(); }
+    } catch (e) { toast(e.message, { err: true }); }
   }
 
   /* ---------------- STATIC PAGES ---------------- */
@@ -1244,7 +1384,7 @@
     ['How can I track my order?', 'Open Track Order from the menu (or My Orders in your account). You can see whether your order is awaiting confirmation, confirmed or cancelled, and any quantity changes made by our team.'],
     ['Is shipping free?', `Orders above Rs. ${CONFIG.FREE_SHIPPING_MIN.toLocaleString('en-US')} qualify for free shipping. Our team confirms the details with you on WhatsApp.`],
     ['What if a product is out of stock?', 'Press “Notify me” on the product and we will send you a WhatsApp message when it is back.'],
-    ['How do returns work?', 'If something is wrong with your order, message us on WhatsApp or call us with your order number and our team will help you.'],
+    ['How do returns work?', 'Open Returns from the menu, choose your confirmed order and the items, attach a photo of your bill and send the request. Our team reviews it and replies on WhatsApp. Once approved, the address appears on the Returns page – bring the items there or send them by TCS. See the return rules on that page.'],
     ['I forgot my password.', 'On the login page press “Forgot password?”, enter your WhatsApp number and we will send you a new password.'],
     ['Are the products original?', 'Yes. We distribute original products from the brands listed on our site.'],
   ];
@@ -1291,6 +1431,9 @@
         case 'clear-cart': cart = {}; saveCart(); refreshHeader(); renderCart(); return;
         case 'to-checkout': navigate(customer ? '/checkout' : '/login?next=' + encodeURIComponent('/checkout')); if (!customer) toast('Please log in to place your order'); return;
         case 'place-order': placeOrder(); return;
+        case 'ret-submit': submitReturn(); return;
+        case 'ret-rm-bill': retBill = null; $('retBillPrev').innerHTML = ''; return;
+        case 'ret-rm-photo': retPhotos.splice(Number(el.dataset.i), 1); $('retPhotoPrev').innerHTML = retPhotosHtml(); return;
         case 'login': doLogin(); return;
         case 'verify-login': doVerifyLogin(); return;
         case 'vl-back': stop(); pendingVerifyLogin = null; $('loginForm').style.display = 'block'; $('verifyLoginForm').style.display = 'none'; return;
@@ -1326,6 +1469,9 @@
     if (el.dataset.act === 'sort') navigate(listingHash(listingParams(), { sort: el.value }));
     else if (el.dataset.act === 'stock') navigate(listingHash(listingParams(), { stock: el.checked }));
     else if (el.dataset.act === 'track-pick') navigate('/track?order=' + el.value);
+    else if (el.dataset.act === 'ret-order') { const o = (ordersCache || []).find((x) => x.id === Number(el.value)); if (o) { $('retItems').innerHTML = retItemsHtml(o); const w = $('retWa'); if (w) w.href = w.href.replace(/order%20%23\d+/, 'order%20%23' + o.id); } }
+    else if (el.dataset.act === 'ret-bill' && el.files.length) { addRetPhotos(el.files, true); el.value = ''; }
+    else if (el.dataset.act === 'ret-photos' && el.files.length) { addRetPhotos(el.files, false); el.value = ''; }
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeModal(); closeDrawer(); $('forgotOverlay').hidden = true; $('accountMenu').hidden = true; }
@@ -1364,6 +1510,13 @@
 
   /* ---------------- Boot ---------------- */
   let bootDone = false;
+  (function applyTheme() {
+    const wanted = new URLSearchParams(location.search).get('theme') || CONFIG.THEME;
+    const theme = ['classic', 'emerald', 'royal', 'sunset', 'fire', 'electric', 'candy'].includes(wanted) ? wanted : 'classic';
+    document.documentElement.dataset.theme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--navy').trim() || '#0a1f5c';
+  })();
   (async () => {
     applyI18n();
     // Old shared links looked like /?product=12 - keep them working.

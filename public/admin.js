@@ -71,6 +71,7 @@
     loadApiKey();
     loadStoreSettings();
     loadStockAlerts();
+    loadReturns();
     refreshVerifBadge();
   }
 
@@ -79,7 +80,7 @@
     btn.addEventListener('click', () => {
       document.querySelectorAll('.admin-tab[data-tab]').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      ['dashboard', 'products', 'orders', 'history', 'customers', 'broadcast', 'reviews', 'stock-alerts', 'store', 'verifications', 'resets', 'account', 'settings'].forEach((t) => $('tab-' + t).style.display = t === btn.dataset.tab ? 'block' : 'none');
+      ['dashboard', 'products', 'orders', 'history', 'customers', 'broadcast', 'reviews', 'stock-alerts', 'returns', 'store', 'verifications', 'resets', 'account', 'settings'].forEach((t) => $('tab-' + t).style.display = t === btn.dataset.tab ? 'block' : 'none');
       if (btn.dataset.tab === 'verifications') loadVerifications();
       if (btn.dataset.tab === 'resets') loadPasswordResets();
       if (btn.dataset.tab === 'dashboard') loadDashboard();
@@ -87,6 +88,7 @@
       if (btn.dataset.tab === 'history') loadHistory();
       if (btn.dataset.tab === 'reviews') loadReviews();
       if (btn.dataset.tab === 'stock-alerts') loadStockAlerts();
+      if (btn.dataset.tab === 'returns') { loadReturnSettings(); loadReturns(); }
       if (btn.dataset.tab === 'orders') loadOrders();
       currentTab = btn.dataset.tab;
     });
@@ -106,6 +108,7 @@
     if (currentTab === 'orders') loadOrders();
     else api('/api/admin/orders').then((data) => updateOrdersTabBadge((data.orders || []).length)).catch(() => {});
     if (currentTab === 'verifications') loadVerifications(); else refreshVerifBadge();
+    loadReturns();
   }, 20000);
   $('refreshOrdersBtn').addEventListener('click', loadOrders);
 
@@ -967,6 +970,110 @@ function priceSummary(p) {
         if (!confirm('Remove this alert request?')) return;
         try { await api(`/api/admin/stock-notify-requests/${r.id}`, { method: 'DELETE' }); loadStockAlerts(); } catch (e) { alert(e.message); }
       });
+      box.appendChild(row);
+    }
+  }
+
+
+  // ---- Returns ----
+  let retSettingsCache = { return_address: '' };
+  async function loadReturnSettings() {
+    try {
+      const s = await api('/api/admin/return-settings');
+      retSettingsCache = s;
+      $('retPolicy').value = s.return_policy || ''; $('retDays').value = s.return_window_days || 7; $('retAddress').value = s.return_address || '';
+    } catch (e) { console.error(e); }
+  }
+  $('retSaveBtn').addEventListener('click', async () => {
+    try {
+      await api('/api/admin/return-settings', { method: 'PUT', body: JSON.stringify({ return_policy: $('retPolicy').value, return_window_days: $('retDays').value, return_address: $('retAddress').value }) });
+      retSettingsCache.return_address = $('retAddress').value;
+      const m = $('retSaveMsg'); m.style.display = 'inline'; setTimeout(() => { m.style.display = 'none'; }, 2500);
+    } catch (e) { alert(e.message); }
+  });
+  $('refreshReturnsBtn').addEventListener('click', loadReturns);
+
+  async function loadReturns() {
+    try {
+      const data = await api('/api/admin/returns');
+      const list = data.returns || [];
+      const pending = list.filter((r) => r.status === 'pending').length;
+      const badge = $('returnsTabBadge');
+      badge.textContent = pending > 99 ? '99+' : String(pending);
+      badge.style.display = pending > 0 ? 'flex' : 'none';
+      // Don't wipe a half-typed approval form on the 20s auto-refresh.
+      if (currentTab === 'returns' && !document.querySelector('#returnsList .ret-approve-panel:not([hidden])')) renderReturns(list);
+    } catch (e) { console.error(e); }
+  }
+
+  function renderReturns(list) {
+    const box = $('returnsList');
+    box.innerHTML = '';
+    if (!list.length) { box.innerHTML = '<div class="empty-note">No return requests yet.</div>'; return; }
+    const label = { pending: ['pill-new', 'Pending'], approved: ['pill-confirmed', 'Approved'], rejected: ['pill-cancelled', 'Rejected'], completed: ['pill-confirmed', 'Completed'] };
+    for (const r of list) {
+      const row = document.createElement('div');
+      row.className = 'admin-row';
+      row.style.cssText = 'display:block; padding:14px 6px;';
+      const [cls, txt] = label[r.status] || label.pending;
+      const items = (r.items || []).map((it) => `${escapeHtml(it.product_name)} &mdash; ${it.quantity} ${escapeHtml(it.unit || '')}`).join('<br>');
+      const imgs = [r.bill_image, ...(r.photos || [])].filter(Boolean).map((u, i) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" title="${i ? 'Item photo' : 'Bill'}"><img src="${escapeHtml(u)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a>`).join('');
+      const wa = formatWhatsAppNumber(r.whatsapp);
+      let msg;
+      if (r.status === 'approved') {
+        msg = `Hello ${r.customer_name || ''}, your return request #${r.id} is APPROVED.\n` + (r.return_method === 'tcs' ? `Please send the items by ${r.courier || 'TCS'} to:\n` : 'Please bring the items to:\n') + `${r.return_address}\n${r.return_phone ? 'Phone: ' + r.return_phone + '\n' : ''}` + (r.return_method === 'tcs' ? `Write "Return #${r.id}" and your name on the parcel and send us the tracking number.` : `Show "Return #${r.id}" and your bill.`) + (r.admin_note ? `\nNote: ${r.admin_note}` : '');
+      } else if (r.status === 'rejected') msg = `Hello ${r.customer_name || ''}, we could not approve your return request #${r.id}. ${r.admin_note || ''}`;
+      else msg = `Hello ${r.customer_name || ''}, regarding your return request #${r.id}${r.order_id ? ' (order #' + r.order_id + ')' : ''}:`;
+      row.innerHTML = `
+        <div style="display:flex; gap:12px; justify-content:space-between; flex-wrap:wrap;">
+          <div style="flex:1; min-width:240px;">
+            <div style="font-weight:700; font-size:14px;">Return #${r.id}${r.order_id ? ' &middot; Order #' + r.order_id : ''} <span class="pill-status ${cls}">${txt}</span></div>
+            <div style="font-size:12.5px; color:var(--ink-soft); margin-top:2px;">${escapeHtml(r.customer_name || 'Customer')} &middot; ${escapeHtml(r.whatsapp || '')}${r.phone && r.phone !== r.whatsapp ? ' &middot; ' + escapeHtml(r.phone) : ''}</div>
+            <div style="font-size:13px; margin-top:8px; line-height:1.6;">${items}</div>
+            <div style="font-size:13px; margin-top:8px;"><b>Reason:</b> ${escapeHtml(r.reason || '')}${r.details ? ' &mdash; ' + escapeHtml(r.details) : ''}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">${imgs}</div>
+            ${r.status === 'approved' ? `<div style="font-size:12.5px; margin-top:10px; padding:10px; border-radius:10px; background:rgba(34,197,94,.1);"><b>${r.return_method === 'tcs' ? 'Send by ' + escapeHtml(r.courier || 'TCS') : 'Bring in person'}</b> &rarr; ${escapeHtml(r.return_address || '')}${r.admin_note ? '<br>Note: ' + escapeHtml(r.admin_note) : ''}</div>` : ''}
+            ${r.status === 'rejected' && r.admin_note ? `<div style="font-size:12.5px; margin-top:10px; color:var(--bad,#dc2626);">Reason given: ${escapeHtml(r.admin_note)}</div>` : ''}
+            ${r.status === 'completed' && r.tracking_no ? `<div style="font-size:12.5px; margin-top:10px;">Tracking: ${escapeHtml(r.tracking_no)}</div>` : ''}
+            <div style="font-size:11px; color:#9aa0b4; margin-top:8px;">${(r.created_at || '').toString().replace('T', ' ').slice(0, 16)}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; flex-shrink:0; min-width:170px;">
+            <a class="btn btn-gold whatsapp-btn" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp customer</a>
+            ${r.status === 'pending' ? '<button class="btn btn-navy ret-open-approve" type="button">Approve&hellip;</button><button class="btn btn-red ret-open-reject" type="button">Reject&hellip;</button>' : ''}
+            ${r.status === 'approved' ? '<button class="btn btn-navy ret-complete" type="button">Mark completed</button>' : ''}
+            ${r.status !== 'pending' ? '<button class="btn btn-outline ret-reopen" type="button">Move back to pending</button>' : ''}
+            <button class="btn btn-red ret-delete" type="button">Remove</button>
+          </div>
+        </div>
+        <div class="ret-approve-panel" hidden style="margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:12px;">
+          <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:10px; font-size:13px;">
+            <label><input type="radio" name="rm${r.id}" value="self" checked> Customer brings goods in person</label>
+            <label><input type="radio" name="rm${r.id}" value="tcs"> Customer sends by TCS</label>
+          </div>
+          <label style="font-size:12px;">Address to bring / send to</label>
+          <textarea class="ret-a-addr" rows="2" style="width:100%;">${escapeHtml(retSettingsCache.return_address || '')}</textarea>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px;">Contact phone (optional)</label><input class="ret-a-phone" type="text" style="width:100%;"></div>
+            <div style="flex:2; min-width:200px;"><label style="font-size:12px;">Note for customer (optional)</label><input class="ret-a-note" type="text" style="width:100%;" placeholder="e.g. Pack the items safely"></div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;"><button class="btn btn-navy ret-do-approve" type="button">Approve request</button><button class="btn btn-outline ret-cancel-panel" type="button">Cancel</button></div>
+        </div>
+        <div class="ret-reject-panel" hidden style="margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:12px;">
+          <label style="font-size:12px;">Reason for rejecting (the customer will see this)</label>
+          <input class="ret-r-note" type="text" style="width:100%;" placeholder="e.g. Return window has passed">
+          <div style="display:flex; gap:8px; margin-top:10px;"><button class="btn btn-red ret-do-reject" type="button">Reject request</button><button class="btn btn-outline ret-cancel-panel" type="button">Cancel</button></div>
+        </div>`;
+      const act = async (body) => { try { await api(`/api/admin/returns/${r.id}`, { method: 'PUT', body: JSON.stringify(body) }); await loadReturns(); renderReturns((await api('/api/admin/returns')).returns || []); } catch (e) { alert(e.message); } };
+      const ap = row.querySelector('.ret-approve-panel'), rp = row.querySelector('.ret-reject-panel');
+      const q = (s) => row.querySelector(s);
+      if (q('.ret-open-approve')) q('.ret-open-approve').addEventListener('click', () => { rp.hidden = true; ap.hidden = false; });
+      if (q('.ret-open-reject')) q('.ret-open-reject').addEventListener('click', () => { ap.hidden = true; rp.hidden = false; });
+      row.querySelectorAll('.ret-cancel-panel').forEach((b) => b.addEventListener('click', () => { ap.hidden = true; rp.hidden = true; }));
+      q('.ret-do-approve').addEventListener('click', () => act({ action: 'approve', return_method: row.querySelector(`input[name="rm${r.id}"]:checked`).value, return_address: q('.ret-a-addr').value, return_phone: q('.ret-a-phone').value, admin_note: q('.ret-a-note').value }));
+      q('.ret-do-reject').addEventListener('click', () => act({ action: 'reject', admin_note: q('.ret-r-note').value }));
+      if (q('.ret-complete')) q('.ret-complete').addEventListener('click', () => { const t = prompt('TCS tracking number (optional):', r.tracking_no || ''); if (t === null) return; act({ action: 'complete', tracking_no: t }); });
+      if (q('.ret-reopen')) q('.ret-reopen').addEventListener('click', () => act({ action: 'reopen' }));
+      q('.ret-delete').addEventListener('click', async () => { if (!confirm('Remove this return request?')) return; try { await api(`/api/admin/returns/${r.id}`, { method: 'DELETE' }); loadReturns(); renderReturns((await api('/api/admin/returns')).returns || []); } catch (e) { alert(e.message); } });
       box.appendChild(row);
     }
   }
