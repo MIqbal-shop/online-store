@@ -941,3 +941,12 @@ a.benefit { cursor: pointer; }
 .ret-phone .ic { width: 15px; height: 15px; }
 @media (max-width: 900px) { .ret-steps { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 480px) { .ret-steps { grid-template-columns: 1fr; } .ret-qty { width: 100%; justify-content: space-between; } }
+
+/* ---------------- Reviews (visible to everyone) ---------------- */
+.home-reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.hr-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; }
+.hr-card .rv-stars { color: var(--yellow-d); display: flex; }
+.hr-card .rv-stars .ic { width: 16px; height: 16px; }
+.hr-card p { color: var(--body-text); line-height: 1.65; font-size: 14.5px; }
+.hr-card b { color: var(--navy); font-size: 14px; margin-top: auto; }
+#pdReviewsBox .review-card:first-of-type { border-top: 0; }

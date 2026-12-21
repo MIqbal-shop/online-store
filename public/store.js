@@ -538,9 +538,10 @@
   const starPickerHtml = () => `<div class="star-picker" id="starPicker">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="star-pick" data-star="${n}" aria-label="${n} star">${icon('star')}</button>`).join('')}</div>`;
   const reviewCards = (rs) => rs.length ? rs.map((r) => `<div class="review-card"><div class="rv-top"><b>${esc(r.customer_name || 'Customer')}</b><span class="rv-stars">${stars(r.rating)}</span></div>${r.comment ? `<div class="rv-c">${esc(r.comment)}</div>` : ''}<div class="rv-d">${esc(fmtDate(r.created_at))}</div></div>`).join('') : '<p class="muted">No reviews yet - be the first!</p>';
   async function openReviews(pid) {
-    const p = products.find((x) => x.id === Number(pid)); if (!p) return;
+    const general = pid === 'general';
+    const p = general ? { id: 'general', name: 'Rate ' + (store.store_name || 'our shop') } : products.find((x) => x.id === Number(pid)); if (!p) return;
     reviewStar = 0;
-    const sum = reviewSummary[p.id];
+    const sum = general ? null : reviewSummary[p.id];
     openModal(`
       <div class="modal-head"><h2>${esc(p.name)}</h2><button class="icon-btn" data-act="close-modal" aria-label="Close">${icon('x')}</button></div>
       ${sum ? `<div class="rev-summary"><span class="avg">${sum.avg_rating}</span><div><span class="stars">${stars(sum.avg_rating)}</span><span class="muted">${sum.count} review${sum.count === 1 ? '' : 's'}</span></div></div>` : ''}
@@ -549,7 +550,7 @@
       <p class="form-error" id="rvError" style="display:none"></p>
       <button class="btn btn-primary btn-block" id="rvSubmit" data-act="submit-review" data-pid="${p.id}">Submit review</button>
       <div id="rvList" style="margin-top:18px"><p class="muted">Loading...</p></div>`, true);
-    try { $('rvList').innerHTML = reviewCards((await fetch('/api/reviews?product_id=' + p.id).then((r) => r.json())).reviews || []); } catch (e) { $('rvList').innerHTML = ''; }
+    try { $('rvList').innerHTML = reviewCards((await fetch(general ? '/api/reviews?general=1' : '/api/reviews?product_id=' + p.id).then((r) => r.json())).reviews || []); } catch (e) { $('rvList').innerHTML = ''; }
   }
   async function submitReview(pid) {
     if (!customer) { closeModal(); return needLogin('Log in to write a review'); }
@@ -557,9 +558,9 @@
     if (!reviewStar) { err.textContent = 'Please pick a star rating.'; err.style.display = 'block'; return; }
     const btn = $('rvSubmit'); btn.disabled = true;
     try {
-      await api('/api/reviews', { method: 'POST', body: JSON.stringify({ target_type: 'product', product_id: Number(pid), rating: reviewStar, comment: $('rvComment').value.trim() }) });
+      await api('/api/reviews', { method: 'POST', body: JSON.stringify(pid === 'general' ? { target_type: 'general', rating: reviewStar, comment: $('rvComment').value.trim() } : { target_type: 'product', product_id: Number(pid), rating: reviewStar, comment: $('rvComment').value.trim() }) });
       reviewSummary = (await fetch('/api/reviews/summary').then((r) => r.json())).summary || {};
-      toast('Thank you for your review!');
+      toast(pid === 'general' ? 'Thank you for your feedback!' : 'Thank you for your review!');
       closeModal(); route(true);
     } catch (e) { err.textContent = e.message; err.style.display = 'block'; btn.disabled = false; }
   }
@@ -689,6 +690,8 @@
           <div class="cat-grid">${cats.map((c) => `<a class="cat-card" href="#/products?category=${encodeURIComponent(c.name)}"><span class="cat-thumb">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy" />` : icon('package')}</span><div><b>${esc(c.name)}</b><small>${c.count} product${c.count === 1 ? '' : 's'}</small></div><span class="go">${icon('chev-right', 'ic-flip')}</span></a>`).join('')}</div>
         </section>` : ''}
 
+        <section class="section" id="homeReviews" hidden></section>
+
         <section class="section">
           <div class="promo">
             <div><span class="promo-kicker">Trusted Brands</span><h2>Keep Your Home <em>Clean &amp; Healthy</em> – Shop Our Trusted Brands.</h2><p>Original products from ${brands.slice(0, 4).map((b) => esc(b.name)).join(', ')} – delivered with care by ${esc(store.store_name || 'IQBAL TRADER')}.</p><a class="btn btn-yellow btn-lg" href="#/products">${t('shopNow')}${icon('arrow-right', 'ic-flip')}</a></div>
@@ -696,7 +699,15 @@
           </div>
         </section>
       </div>`;
-    initHero(); initCarousels();
+    initHero(); initCarousels(); loadHomeReviews();
+  }
+  async function loadHomeReviews() {
+    try {
+      const rs = ((await fetch('/api/reviews?general=1').then((r) => r.json())).reviews || []).slice(0, 6);
+      const box = $('homeReviews'); if (!box || currentRoute.name !== 'home') return;
+      box.hidden = false;
+      box.innerHTML = `<div class="section-head"><div><h2 class="section-title">What Our Customers Say</h2><p class="section-sub">Real feedback from our customers</p></div><button class="btn btn-outline btn-sm" data-act="rate" data-pid="general">${icon('star')}Write a review</button></div>` + (rs.length ? `<div class="home-reviews">${rs.map((r) => `<div class="hr-card"><span class="rv-stars">${stars(r.rating)}</span>${r.comment ? `<p>${esc(r.comment)}</p>` : ''}<b>${esc(r.customer_name || 'Customer')}</b></div>`).join('')}</div>` : '<div class="card"><p class="muted">No reviews yet – be the first to share your experience!</p></div>');
+    } catch (e) { /* section stays hidden */ }
   }
   let heroIndex = 0;
   function initHero() {
@@ -818,9 +829,18 @@
           ${imgs.length > 1 ? `<div class="pd-thumbs">${imgs.map((u, i) => `<button type="button" class="pd-thumb ${i ? '' : 'active'}" data-act="thumb" data-src="${esc(u)}"><img src="${esc(u)}" alt="" /></button>`).join('')}</div>` : ''}</div>
         <div class="pd-info" id="pdInfo"></div>
       </div>
+      <section class="section" id="pdReviews"><div class="section-head"><h2 class="section-title">Customer Reviews</h2><button class="btn btn-outline btn-sm" data-act="rate" data-pid="${p.id}">${icon('star')}Write a review</button></div><div class="card" id="pdReviewsBox"><p class="muted">Loading reviews…</p></div></section>
       ${related.length ? `<section class="section"><div class="section-head"><h2 class="section-title">${t('youMayAlsoLike')}</h2></div><div class="carousel"><button class="car-btn prev" data-act="car" data-dir="-1" aria-label="Previous">${icon('chev-left', 'ic-flip')}</button><div class="car-track">${related.slice(0, 10).map(productCard).join('')}</div><button class="car-btn next" data-act="car" data-dir="1" aria-label="Next">${icon('chev-right', 'ic-flip')}</button></div></section>` : ''}
     </div>`;
-    renderPdInfo(); initCarousels();
+    renderPdInfo(); initCarousels(); loadPdReviews(p.id);
+  }
+  async function loadPdReviews(pid) {
+    try {
+      const rs = (await fetch('/api/reviews?product_id=' + pid).then((r) => r.json())).reviews || [];
+      if (!$('pdReviewsBox') || !pdProduct || pdProduct.id !== pid) return;
+      const sum = reviewSummary[pid];
+      $('pdReviewsBox').innerHTML = (sum ? `<div class="rev-summary"><span class="avg">${sum.avg_rating}</span><div><span class="stars">${stars(sum.avg_rating)}</span><span class="muted">${sum.count} review${sum.count === 1 ? '' : 's'}</span></div></div>` : '') + (rs.length ? reviewCards(rs) : '<p class="muted">No reviews yet – be the first to review this product!</p>');
+    } catch (e) { if ($('pdReviewsBox')) $('pdReviewsBox').innerHTML = ''; }
   }
   function renderPdInfo() {
     const box = $('pdInfo'); const p = pdProduct; if (!box || !p) return;
